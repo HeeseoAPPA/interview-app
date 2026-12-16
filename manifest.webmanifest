@@ -1,0 +1,16 @@
+{
+  "name": "지정심사 대면평가 연습실",
+  "short_name": "면접연습",
+  "description": "장기요양기관 지정심사 대면평가 예상 질문 듣기·말하기·채점 연습",
+  "lang": "ko",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f6f2ec",
+  "theme_color": "#0d5c63",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
+  ]
+}

@@ -113,6 +113,7 @@ button:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px sol
 .kw .y{background:color-mix(in srgb,var(--ok) 16%,transparent);border-color:var(--ok)}
 .kw .n{background:color-mix(in srgb,var(--bad) 12%,transparent);border-color:var(--bad)}
 .tip{font-size:14px;color:var(--mute);margin-top:10px}
+.pv[aria-pressed=true]{background:var(--hot);color:#fff;border-color:var(--hot);font-weight:700}
 </style>
 <main class="band" id="practiceView"><div class="wrap practice">
   <section class="qcard" aria-live="polite">
@@ -123,6 +124,7 @@ button:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px sol
       <button class="pri ic" id="bSpeakQ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg>질문 듣기</button>
       <button id="bToggleQ">글자 숨기기</button>
       <button id="bStopV">소리 멈춤</button>
+      <button id="bPreview" class="pv" aria-pressed="false">모범 답안 미리 보기: 끔</button>
     </div>
     <div class="why" id="qWhy"></div>
     <div class="model" id="model">
@@ -566,6 +568,7 @@ const KEY = 'ltc-interview-v1';
 const $ = id => document.getElementById(id);
 let st = {mode:'learn', cat:'전체', idx:0, showQ:true, timerId:null, left:0};
 let store = {};
+let preview = false; try { preview = localStorage.getItem('ltc-interview-v1-preview')==='1'; } catch(e) {}
 try { store = JSON.parse(localStorage.getItem(KEY)||'{}') || {}; } catch(e) { store = {}; }
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch(e) {} };
 const rec = id => store[id] || (store[id] = {best:null,last:null,n:0,hist:[],miss:[]});
@@ -621,7 +624,7 @@ function renderQ(){
   $('mKw').innerHTML = q.k.map(g => `<span>${esc(g[0])}</span>`).join('');
   $('mTip').textContent = q.tip ? '말하기 팁: ' + q.tip : '';
   $('model').dataset.lock = exam ? '1' : '';
-  setModel(false);
+  if (preview) { $('model').dataset.lock=''; setModel(true); } else setModel(false);
   $('ans').value = (r && r.draft) || '';
   $('timer').classList.toggle('hide', !exam);
   $('timer').textContent = fmt(+$('limit').value);
@@ -804,9 +807,12 @@ $('bResetYes').addEventListener('click', ()=>{ store={}; save(); $('resetDlg').c
 $('ans').addEventListener('keydown', e=>{ if(e.key==='Enter' && (e.ctrlKey||e.metaKey)) doScore(); });
 document.addEventListener('keydown', e=>{ if(e.target.tagName==='TEXTAREA'||e.target.tagName==='INPUT') return; if(e.key==='ArrowRight') move(1); if(e.key==='ArrowLeft') move(-1); });
 try { $('autoRead').checked = localStorage.getItem(KEY+'-auto')==='1'; } catch(e) {}
+function showPreviewBtn(){ $('bPreview').setAttribute('aria-pressed',preview); $('bPreview').textContent='모범 답안 미리 보기: '+(preview?'켬':'끔'); }
+$('bPreview').addEventListener('click',()=>{ preview=!preview; try{ localStorage.setItem(KEY+'-preview',preview?'1':'0'); }catch(e){} showPreviewBtn();
+  if (cur()) { if (preview) { $('model').dataset.lock=''; setModel(true); } else setModel(false); } });
 $('autoRead').addEventListener('change', ()=>{ try{ localStorage.setItem(KEY+'-auto', $('autoRead').checked?'1':'0'); }catch(e){} });
 
-renderStats(); setMode('learn'); try{$('qCount').textContent=Q.length;}catch(e){}
+showPreviewBtn(); renderStats(); setMode('learn'); try{$('qCount').textContent=Q.length;}catch(e){}
 if (!SR) $('micNote').textContent = '마이크 기능을 확인하는 중입니다…';
 
 /* ---------- 플랫폼 기능 연결 (있을 때만) ---------- */
